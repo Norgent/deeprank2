@@ -183,6 +183,10 @@ class Trainer:
             self._load_params()
             self._load_pretrained_model()
 
+            # clustering dataset if needed
+            if self.clustering_method is not None:
+                self._precluster(self.dataset_test)
+
     def _init_output_exporters(self, output_exporters: list[OutputExporter] | None) -> None:
         if output_exporters is not None:
             self._output_exporters = OutputExporterCollection(*output_exporters)
