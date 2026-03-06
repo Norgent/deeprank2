@@ -916,12 +916,28 @@ class Trainer:
                 if key["transform"] is None:
                     continue
                 # Serialize the function
-                serialized_func = dill.dumps(key["transform"])
-                # Deserialize the function
-                deserialized_func = dill.loads(serialized_func)  # noqa: S301
-                str_expr = inspect.getsource(deserialized_func)
-                match = re.search(r"[\"|\']transform[\"|\']:.*(lambda.*).*,.*[\"|\']standardize[\"|\'].*", str_expr).group(1)
-                key["transform"] = match
+                # serialized_func = dill.dumps(key["transform"], protocol=5, recurse=True)
+                # print(10*"=")
+                # print(
+                #     f"""
+                #     BEFORE SERIALIZATION: {key['transform']}
+                #     SERIALIZED: {serialized_func}
+                #     """
+                # )
+                # print(10*"=")
+                # # Deserialize the function
+                # deserialized_func = dill.loads(serialized_func)  # noqa: S301
+                # str_expr = inspect.getsource(deserialized_func)
+                # match = re.search(r"[\"|\']transform[\"|\']:.*(lambda.*).*,.*[\"|\']standardize[\"|\'].*", str_expr).group(1)
+                # key["transform"] = match
+                if callable(key["transform"]):
+                    src = inspect.getsource(key["transform"])
+                    #print(src)
+                    match = re.search(
+                        r"[\"|\']transform[\"|\']:.*(lambda.*).*,.*[\"|\']standardize[\"|\'].*",
+                        src
+                    )
+                    key["transform"] = match.group(1) if match else repr(key["transform"])
 
         state = {
             "data_type": self.data_type,
